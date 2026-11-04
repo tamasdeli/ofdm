@@ -1,0 +1,38 @@
+id: ofdm_preamble_detector
+label: Schmidl-Cox Synchronizer
+category: '[OFDM]'
+
+templates:
+  imports: from gnuradio import ofdm
+  make: ofdm.preamble_detector(${fft_size}, ${threshold})
+
+parameters:
+- id: fft_size
+  label: FFT Size
+  dtype: int
+  default: 64
+
+- id: threshold
+  label: Detection Threshold
+  dtype: float
+  default: 0.8
+
+inputs:
+- label: in
+  domain: stream
+  dtype: complex
+
+outputs:
+- label: metric
+  domain: stream
+  dtype: float
+
+- label: cfo
+  domain: stream
+  dtype: float
+
+- label: sync
+  domain: stream
+  dtype: byte
+
+file_format: 1

@@ -13,4 +13,8 @@ install(FILES api.h
     qam_mapper.h
     subcarrier_mapper.h
     ifft.h
-    cyclic_prefix.h DESTINATION include/gnuradio/ofdm)
+    cyclic_prefix.h
+    symbol_aggregator.h
+    preamble.h
+    preamble_detector.h
+    frame_extractor.h DESTINATION include/gnuradio/ofdm)

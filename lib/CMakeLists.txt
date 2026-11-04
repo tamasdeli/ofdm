@@ -15,7 +15,11 @@ list(APPEND ofdm_sources
     qam_mapper_impl.cc
     subcarrier_mapper_impl.cc
     ifft_impl.cc
-    cyclic_prefix_impl.cc)
+    cyclic_prefix_impl.cc
+    symbol_aggregator_impl.cc
+    preamble_impl.cc
+    preamble_detector_impl.cc
+    frame_extractor_impl.cc)
 
 set(ofdm_sources
     "${ofdm_sources}"

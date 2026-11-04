@@ -1,0 +1,37 @@
+id: ofdm_preamble
+label: preamble
+category: '[ofdm]'
+
+templates:
+  imports: from gnuradio import ofdm
+  make: ofdm.preamble(${fft_size}, ${cp_length}, ${symbols_per_frame})
+
+parameters:
+- id: fft_size
+  label: FFT Size
+  dtype: int
+  default: 16
+
+- id: cp_length
+  label: Cyclic Prefix Length
+  dtype: int
+  default: 4
+
+- id: symbols_per_frame
+  label: Symbols per Frame
+  dtype: int
+  default: 10
+
+inputs:
+- label: in
+  domain: stream
+  dtype: complex
+  vlen: ${ (fft_size + cp_length) * symbols_per_frame }
+
+outputs:
+- label: out
+  domain: stream
+  dtype: complex
+  vlen: ${ (fft_size + cp_length) * (symbols_per_frame + 1) }
+
+file_format: 1

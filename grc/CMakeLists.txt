@@ -10,4 +10,8 @@ install(FILES
     ofdm_qam_mapper.block.yml
     ofdm_subcarrier_mapper.block.yml
     ofdm_ifft.block.yml
-    ofdm_cyclic_prefix.block.yml DESTINATION share/gnuradio/grc/blocks)
+    ofdm_cyclic_prefix.block.yml
+    ofdm_symbol_aggregator.block.yml
+    ofdm_preamble.block.yml
+    ofdm_preamble_detector.block.yml
+    ofdm_frame_extractor.block.yml DESTINATION share/gnuradio/grc/blocks)

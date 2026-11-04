@@ -14,11 +14,6 @@
 namespace gr {
 namespace ofdm {
 
-/*!
- * \brief <+description of block+>
- * \ingroup ofdm
- *
- */
 class OFDM_API subcarrier_mapper : virtual public gr::block
 {
 public:

@@ -7,7 +7,6 @@ templates:
   make: ofdm.cyclic_prefix(${sample_count}, ${cyclic_prefix_length})
 
 parameters:
-parameters:
 - id: sample_count
   label: Sample Count
   dtype: int

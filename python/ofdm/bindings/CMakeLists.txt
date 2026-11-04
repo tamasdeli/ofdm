@@ -28,7 +28,11 @@ list(APPEND ofdm_python_files
     qam_mapper_python.cc
     subcarrier_mapper_python.cc
     ifft_python.cc
-    cyclic_prefix_python.cc python_bindings.cc)
+    cyclic_prefix_python.cc
+    symbol_aggregator_python.cc
+    preamble_python.cc
+    preamble_detector_python.cc
+    frame_extractor_python.cc python_bindings.cc)
 
 gr_pybind_make_oot(ofdm ../../.. gr::ofdm "${ofdm_python_files}")
 
