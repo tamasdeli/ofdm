@@ -19,7 +19,11 @@ list(APPEND ofdm_sources
     symbol_aggregator_impl.cc
     preamble_impl.cc
     preamble_detector_impl.cc
-    frame_extractor_impl.cc)
+    frame_extractor_impl.cc
+    symbol_splitter_impl.cc
+    cp_remover_impl.cc
+    fft_impl.cc
+    subcarrier_demapper_impl.cc)
 
 set(ofdm_sources
     "${ofdm_sources}"

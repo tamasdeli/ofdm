@@ -1,0 +1,25 @@
+
+id: ofdm_subcarrier_demapper
+label: subcarrier_demapper
+category: '[ofdm]'
+
+templates:
+  imports: from gnuradio import ofdm
+  make: ofdm.subcarrier_demapper(${subcarrier_count})
+
+parameters:
+- id: subcarrier_count
+  label: Subcarrier count
+  dtype: int
+  default: 16
+
+inputs:
+- domain: stream
+  dtype: complex
+  vlen: ${ subcarrier_count }
+
+outputs:
+- domain: stream
+  dtype: complex
+
+file_format: 1

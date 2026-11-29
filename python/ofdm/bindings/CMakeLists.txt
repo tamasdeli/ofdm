@@ -32,7 +32,11 @@ list(APPEND ofdm_python_files
     symbol_aggregator_python.cc
     preamble_python.cc
     preamble_detector_python.cc
-    frame_extractor_python.cc python_bindings.cc)
+    frame_extractor_python.cc
+    symbol_splitter_python.cc
+    cp_remover_python.cc
+    fft_python.cc
+    subcarrier_demapper_python.cc python_bindings.cc)
 
 gr_pybind_make_oot(ofdm ../../.. gr::ofdm "${ofdm_python_files}")
 

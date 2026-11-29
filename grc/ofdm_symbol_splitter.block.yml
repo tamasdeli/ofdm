@@ -1,0 +1,37 @@
+id: ofdm_symbol_splitter
+label: OFDM Symbol Splitter
+category: '[OFDM]'
+
+templates:
+  imports: from gnuradio import ofdm
+  make: ofdm.symbol_splitter(${fft_size}, ${cp_length}, ${symbols_per_frame})
+
+parameters:
+- id: fft_size
+  label: FFT Size
+  dtype: int
+  default: 16
+
+- id: cp_length
+  label: CP Length
+  dtype: int
+  default: 4
+
+- id: symbols_per_frame
+  label: Symbols per Frame
+  dtype: int
+  default: 10
+
+inputs:
+- label: in
+  domain: stream
+  dtype: complex
+  vlen: 200
+
+outputs:
+- label: out
+  domain: stream
+  dtype: complex
+  vlen: 20
+
+file_format: 1

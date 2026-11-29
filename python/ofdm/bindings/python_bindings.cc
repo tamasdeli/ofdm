@@ -29,6 +29,10 @@ namespace py = pybind11;
     void bind_preamble(py::module& m);
     void bind_preamble_detector(py::module& m);
     void bind_frame_extractor(py::module& m);
+    void bind_symbol_splitter(py::module& m);
+    void bind_cp_remover(py::module& m);
+    void bind_fft(py::module& m);
+    void bind_subcarrier_demapper(py::module& m);
 // ) END BINDING_FUNCTION_PROTOTYPES
 
 
@@ -65,5 +69,9 @@ PYBIND11_MODULE(ofdm_python, m)
     bind_preamble(m);
     bind_preamble_detector(m);
     bind_frame_extractor(m);
+    bind_symbol_splitter(m);
+    bind_cp_remover(m);
+    bind_fft(m);
+    bind_subcarrier_demapper(m);
     // ) END BINDING_FUNCTION_CALLS
 }

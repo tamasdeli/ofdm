@@ -14,4 +14,8 @@ install(FILES
     ofdm_symbol_aggregator.block.yml
     ofdm_preamble.block.yml
     ofdm_preamble_detector.block.yml
-    ofdm_frame_extractor.block.yml DESTINATION share/gnuradio/grc/blocks)
+    ofdm_frame_extractor.block.yml
+    ofdm_symbol_splitter.block.yml
+    ofdm_cp_remover.block.yml
+    ofdm_fft.block.yml
+    ofdm_subcarrier_demapper.block.yml DESTINATION share/gnuradio/grc/blocks)

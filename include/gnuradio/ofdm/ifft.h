@@ -14,11 +14,6 @@
 namespace gr {
 namespace ofdm {
 
-/*!
- * \brief <+description of block+>
- * \ingroup ofdm
- *
- */
 class OFDM_API ifft : virtual public gr::sync_block
 {
 public:

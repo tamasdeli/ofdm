@@ -1,0 +1,33 @@
+
+id: ofdm_cp_remover
+label: OFDM CP Remover
+category: '[OFDM]'
+
+templates:
+  imports: from gnuradio import ofdm
+  make: ofdm.cp_remover(${fft_size}, ${cp_length})
+
+parameters:
+- id: fft_size
+  label: FFT Size
+  dtype: int
+  default: 16
+
+- id: cp_length
+  label: CP Length
+  dtype: int
+  default: 4
+
+inputs:
+- label: in
+  domain: stream
+  dtype: complex
+  vlen: ${fft_size + cp_length}
+
+outputs:
+- label: out
+  domain: stream
+  dtype: complex
+  vlen: ${fft_size}
+
+file_format: 1

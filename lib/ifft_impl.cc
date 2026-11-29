@@ -29,9 +29,6 @@ ifft_impl::ifft_impl(int ifft_size)
     d_ifft = std::make_unique<gr::fft::fft_complex_rev>(ifft_size);
 }
 
-/*
- * Our virtual destructor.
- */
 ifft_impl::~ifft_impl() {}
 
 int ifft_impl::work(int noutput_items,

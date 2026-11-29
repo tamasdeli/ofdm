@@ -17,4 +17,8 @@ install(FILES api.h
     symbol_aggregator.h
     preamble.h
     preamble_detector.h
-    frame_extractor.h DESTINATION include/gnuradio/ofdm)
+    frame_extractor.h
+    symbol_splitter.h
+    cp_remover.h
+    fft.h
+    subcarrier_demapper.h DESTINATION include/gnuradio/ofdm)

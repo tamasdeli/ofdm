@@ -14,7 +14,7 @@
 /* BINDTOOL_GEN_AUTOMATIC(0)                                                       */
 /* BINDTOOL_USE_PYGCCXML(0)                                                        */
 /* BINDTOOL_HEADER_FILE(qam_mapper.h)                                        */
-/* BINDTOOL_HEADER_FILE_HASH(2c6729f62fc44d54a10d00f1b6074b51)                     */
+/* BINDTOOL_HEADER_FILE_HASH(921723ddba2b95f6db6d5455ba2e1287)                     */
 /***********************************************************************************/
 
 #include <pybind11/complex.h>
