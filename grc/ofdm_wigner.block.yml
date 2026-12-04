@@ -1,0 +1,36 @@
+id: ofdm_wigner
+label: Wigner Transform
+category: '[ofdm]'
+
+templates:
+  imports: from gnuradio import ofdm
+  make: ofdm.wigner(${M}, ${N})
+
+parameters:
+- id: M
+  label: Delay Grid Size
+  dtype: int
+  default: 16
+
+- id: N
+  label: Doppler Grid Size
+  dtype: int
+  default: 16
+
+inputs:
+- label: in
+  domain: stream
+  dtype: complex
+  vlen: ${M * N}
+
+outputs:
+- label: out
+  domain: stream
+  dtype: complex
+  vlen: ${M * N}
+
+asserts:
+- ${M > 0}
+- ${N > 0}
+
+file_format: 1

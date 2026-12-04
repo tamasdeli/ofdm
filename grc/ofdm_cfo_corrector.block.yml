@@ -1,0 +1,36 @@
+
+id: ofdm_cfo_corrector
+label: CFO Corrector
+category: '[ofdm]'
+
+templates:
+  imports: from gnuradio import ofdm
+  make: ofdm.cfo_corrector(${fft_size}, ${cp_length}, ${symbols_per_frame})
+
+parameters:
+- id: fft_size
+  label: FFT Size
+  dtype: int
+  default: 16
+
+- id: cp_length
+  label: CP Length
+  dtype: int
+  default: 4
+
+- id: symbols_per_frame
+  label: Symbols Per Frame
+  dtype: int
+  default: 10
+
+inputs:
+- domain: stream
+  dtype: complex
+  vlen: ${ (fft_size + cp_length) * symbols_per_frame }
+
+outputs:
+- domain: stream
+  dtype: complex
+  vlen: ${ (fft_size + cp_length) * symbols_per_frame }
+
+file_format: 1

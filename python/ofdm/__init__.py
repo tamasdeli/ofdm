@@ -20,4 +20,5 @@ except ModuleNotFoundError:
     pass
 
 # import any pure python here
+from .dd_grid_sink import dd_grid_sink
 #

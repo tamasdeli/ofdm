@@ -36,7 +36,14 @@ list(APPEND ofdm_python_files
     symbol_splitter_python.cc
     cp_remover_python.cc
     fft_python.cc
-    subcarrier_demapper_python.cc python_bindings.cc)
+    subcarrier_demapper_python.cc
+    cfo_corrector_python.cc
+    dd_grid_mapper_python.cc
+    isfft_python.cc
+    heisenberg_python.cc
+    wigner_python.cc
+    sfft_python.cc
+    dd_channel_equalizer_python.cc python_bindings.cc)
 
 gr_pybind_make_oot(ofdm ../../.. gr::ofdm "${ofdm_python_files}")
 

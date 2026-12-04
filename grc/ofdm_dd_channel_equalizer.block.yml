@@ -1,0 +1,64 @@
+id: ofdm_dd_channel_equalizer
+label: DD Channel Equalizer
+category: '[ofdm]'
+
+templates:
+  imports: from gnuradio import ofdm
+  make: |
+    ofdm.dd_channel_equalizer(
+      ${M},
+      ${N},
+      ${pilot_delay},
+      ${pilot_doppler},
+      ${guard_delay},
+      ${guard_doppler},
+      ${pilot_amplitude}
+    )
+
+parameters:
+- id: M
+  label: Delay Grid Size
+  dtype: int
+  default: 10
+
+- id: N
+  label: Doppler Grid Size
+  dtype: int
+  default: 10
+
+- id: pilot_delay
+  label: Pilot Delay
+  dtype: int
+  default: 5
+
+- id: pilot_doppler
+  label: Pilot Doppler
+  dtype: int
+  default: 5
+
+- id: guard_delay
+  label: Guard Delay
+  dtype: int
+  default: 2
+
+- id: guard_doppler
+  label: Guard Doppler
+  dtype: int
+  default: 2
+
+- id: pilot_amplitude
+  label: Pilot Amplitude
+  dtype: real
+  default: 4.0
+
+inputs:
+- domain: stream
+  dtype: complex
+  vlen: ${M * N}
+
+outputs:
+- domain: stream
+  dtype: complex
+  vlen: ${M * N}
+
+file_format: 1

@@ -1,0 +1,78 @@
+id: ofdm_dd_grid_mapper
+label: Delay-Doppler Grid Mapper
+category: '[ofdm]'
+
+templates:
+  imports: from gnuradio import ofdm
+  make: |-
+    ofdm.dd_grid_mapper(
+        ${M},
+        ${N},
+        ${pilot_delay},
+        ${pilot_doppler},
+        ${guard_delay},
+        ${guard_doppler},
+        ${pilot_amplitude}
+    )
+
+parameters:
+- id: M
+  label: Delay Grid Size
+  dtype: int
+  default: 8
+
+- id: N
+  label: Doppler Grid Size
+  dtype: int
+  default: 8
+
+- id: pilot_delay
+  label: Pilot Delay Index
+  dtype: int
+  default: 3
+
+- id: pilot_doppler
+  label: Pilot Doppler Index
+  dtype: int
+  default: 4
+
+- id: guard_delay
+  label: Delay Guard Half Size
+  dtype: int
+  default: 1
+
+- id: guard_doppler
+  label: Doppler Guard Half Size
+  dtype: int
+  default: 2
+
+- id: pilot_amplitude
+  label: Pilot Amplitude
+  dtype: real
+  default: 4.0
+
+inputs:
+- label: in
+  domain: stream
+  dtype: complex
+  vlen: 1
+
+outputs:
+- label: out
+  domain: stream
+  dtype: complex
+  vlen: ${M * N}
+
+asserts:
+- ${M > 0}
+- ${N > 0}
+- ${guard_delay >= 0}
+- ${guard_doppler >= 0}
+- ${pilot_amplitude > 0}
+- ${pilot_delay - guard_delay >= 0}
+- ${pilot_delay + guard_delay < M}
+- ${pilot_doppler - guard_doppler >= 0}
+- ${pilot_doppler + guard_doppler < N}
+- ${M * N > (2 * guard_delay + 1) * (2 * guard_doppler + 1)}
+
+file_format: 1

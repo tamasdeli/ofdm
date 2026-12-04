@@ -33,6 +33,13 @@ namespace py = pybind11;
     void bind_cp_remover(py::module& m);
     void bind_fft(py::module& m);
     void bind_subcarrier_demapper(py::module& m);
+    void bind_cfo_corrector(py::module& m);
+    void bind_dd_grid_mapper(py::module& m);
+    void bind_isfft(py::module& m);
+    void bind_heisenberg(py::module& m);
+    void bind_wigner(py::module& m);
+    void bind_sfft(py::module& m);
+    void bind_dd_channel_equalizer(py::module& m);
 // ) END BINDING_FUNCTION_PROTOTYPES
 
 
@@ -73,5 +80,12 @@ PYBIND11_MODULE(ofdm_python, m)
     bind_cp_remover(m);
     bind_fft(m);
     bind_subcarrier_demapper(m);
+    bind_cfo_corrector(m);
+    bind_dd_grid_mapper(m);
+    bind_isfft(m);
+    bind_heisenberg(m);
+    bind_wigner(m);
+    bind_sfft(m);
+    bind_dd_channel_equalizer(m);
     // ) END BINDING_FUNCTION_CALLS
 }

@@ -23,7 +23,14 @@ list(APPEND ofdm_sources
     symbol_splitter_impl.cc
     cp_remover_impl.cc
     fft_impl.cc
-    subcarrier_demapper_impl.cc)
+    subcarrier_demapper_impl.cc
+    cfo_corrector_impl.cc
+    dd_grid_mapper_impl.cc
+    isfft_impl.cc
+    heisenberg_impl.cc
+    wigner_impl.cc
+    sfft_impl.cc
+    dd_channel_equalizer_impl.cc)
 
 set(ofdm_sources
     "${ofdm_sources}"

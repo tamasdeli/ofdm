@@ -1,0 +1,63 @@
+id: ofdm_dd_grid_sink
+
+label: QT GUI DD Grid Sink
+
+category: '[ofdm]'
+
+flags: [python, need_qt_gui]
+
+templates:
+  imports: from gnuradio import ofdm
+
+  make: |-
+    ofdm.dd_grid_sink(
+        ${M},
+        ${N},
+        ${update_rate},
+        ${z_max}
+    )
+    <% win = 'self.%s.qwidget()' % id %>
+    ${gui_hint() % win}
+
+parameters:
+
+- id: M
+  label: Delay Grid Size
+  dtype: int
+  default: 8
+
+- id: N
+  label: Doppler Grid Size
+  dtype: int
+  default: 8
+
+- id: update_rate
+  label: Update Rate (Hz)
+  dtype: real
+  default: 5.0
+
+- id: z_max
+  label: Z Axis Maximum (0 = Auto)
+  dtype: real
+  default: 0.0
+
+- id: gui_hint
+  label: GUI Hint
+  dtype: gui_hint
+  hide: part
+
+inputs:
+
+- label: in
+  domain: stream
+  dtype: complex
+  vlen: ${M * N}
+
+asserts:
+
+- ${M > 0}
+- ${N > 0}
+- ${update_rate > 0}
+- ${z_max >= 0}
+
+file_format: 1

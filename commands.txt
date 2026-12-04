@@ -1,0 +1,30 @@
+
+    cd ~/Documents/projects
+    gr_modtool newmod complex_gain
+    cd gr-complex_gain
+    gr_modtool add complex_gain
+
+    nano lib/complex_gain_impl.h
+    nano lib/complex_gain_impl.cc
+    nano grc/complex_gain_complex_gain.block.yml
+
+sudo rm -rf build/
+mkdir build
+cd build
+cmake ..
+make -j$(nproc)
+sudo make install
+sudo ldconfig
+gnuradio-companion
+
+    python3 -c "from gnuradio import complex_gain; print(complex_gain)"
+
+    python3 -c "from gnuradio import complex_gain; b=complex_gain.complex_gain(2.0); print(b)"
+
+    
+    git push -u origin main
+    
+    ((gr_modtool update)))
+    
+    
+    md5sum include/gnuradio/ofdm/qam_mapper.h -> gr-ofdm/python/ofdm/bindings/qam_mapper_python.cc

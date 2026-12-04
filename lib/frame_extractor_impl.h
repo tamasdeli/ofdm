@@ -1,3 +1,4 @@
+
 /* -*- c++ -*- */
 /*
  * Copyright 2026 Tamas Deli.
@@ -9,6 +10,8 @@
 #define INCLUDED_OFDM_FRAME_EXTRACTOR_IMPL_H
 
 #include <gnuradio/ofdm/frame_extractor.h>
+#include <gnuradio/gr_complex.h>
+#include <vector>
 
 namespace gr {
 namespace ofdm {
@@ -32,6 +35,10 @@ private:
     int d_samples_collected;
 
     std::vector<gr_complex> d_frame_buffer;
+
+    // CFO estimate belonging to the current frame.
+    // Unit: cycles per sample.
+    float d_frame_cfo;
 
 public:
     frame_extractor_impl(

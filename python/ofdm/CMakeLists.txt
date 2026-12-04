@@ -19,8 +19,12 @@ add_subdirectory(bindings)
 ########################################################################
 # Install python sources
 ########################################################################
-gr_python_install(FILES __init__.py DESTINATION ${GR_PYTHON_DIR}/gnuradio/ofdm)
-
+gr_python_install(
+    FILES
+        __init__.py
+        dd_grid_sink.py
+    DESTINATION ${GR_PYTHON_DIR}/gnuradio/ofdm
+)
 ########################################################################
 # Handle the unit tests
 ########################################################################

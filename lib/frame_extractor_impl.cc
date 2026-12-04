@@ -1,3 +1,4 @@
+
 /* -*- c++ -*- */
 /*
  * Copyright 2026 Tamas Deli.
@@ -6,7 +7,14 @@
  */
 
 #include "frame_extractor_impl.h"
+
 #include <gnuradio/io_signature.h>
+#include <pmt/pmt.h>
+
+#include <algorithm>
+#include <cstdint>
+#include <stdexcept>
+#include <vector>
 
 namespace gr {
 namespace ofdm {
@@ -26,7 +34,6 @@ frame_extractor::sptr frame_extractor::make(
         symbols_per_frame
     );
 }
-
 
 // ------------------------------------------------------------
 // Constructor
@@ -66,7 +73,9 @@ frame_extractor_impl::frame_extractor_impl(
 
       d_samples_collected(0),
 
-      d_frame_buffer(d_frame_length)
+      d_frame_buffer(d_frame_length),
+
+      d_frame_cfo(0.0f)
 {
     if (fft_size <= 0 ||
         cp_length < 0 ||
@@ -81,7 +90,6 @@ frame_extractor_impl::frame_extractor_impl(
     set_tag_propagation_policy(TPP_DONT);
 }
 
-
 // ------------------------------------------------------------
 // Destructor
 // ------------------------------------------------------------
@@ -89,7 +97,6 @@ frame_extractor_impl::frame_extractor_impl(
 frame_extractor_impl::~frame_extractor_impl()
 {
 }
-
 
 // ------------------------------------------------------------
 // Forecast
@@ -99,11 +106,9 @@ void frame_extractor_impl::forecast(
     int noutput_items,
     gr_vector_int& ninput_items_required)
 {
-    // We buffer samples internally, so one input sample
-    // is sufficient to make progress.
+    // Samples are buffered internally.
     ninput_items_required[0] = 1;
 }
-
 
 // ------------------------------------------------------------
 // General Work
@@ -126,10 +131,10 @@ int frame_extractor_impl::general_work(
     int consumed = 0;
     int produced = 0;
 
-    // Absolute position of the first available input sample.
+    // Absolute position of first input sample.
     const uint64_t absolute_start = nitems_read(0);
 
-    // Find payload_start tags in the current input window.
+    // Find payload_start tags.
     std::vector<tag_t> tags;
 
     get_tags_in_range(
@@ -146,11 +151,16 @@ int frame_extractor_impl::general_work(
            produced < noutput_items)
     {
         const uint64_t current_offset =
-            absolute_start + consumed;
+            absolute_start +
+            static_cast<uint64_t>(consumed);
+
+        // ----------------------------------------------------
+        // 1. SEARCHING
+        // ----------------------------------------------------
 
         if (d_state == State::SEARCHING)
         {
-            // Skip tags that are already behind us.
+            // Skip tags behind current position.
             while (tag_index < tags.size() &&
                    tags[tag_index].offset < current_offset)
             {
@@ -163,8 +173,10 @@ int frame_extractor_impl::general_work(
                 break;
             }
 
+            const tag_t& start_tag = tags[tag_index];
+
             const uint64_t next_tag_offset =
-                tags[tag_index].offset;
+                start_tag.offset;
 
             const int samples_to_skip =
                 static_cast<int>(
@@ -173,7 +185,23 @@ int frame_extractor_impl::general_work(
 
             consumed += samples_to_skip;
 
-            // Start collecting the frame.
+            // -----------------------------------------------
+            // NEW: Read CFO from payload_start tag.
+            // -----------------------------------------------
+
+            if (!pmt::is_real(start_tag.value))
+            {
+                throw std::runtime_error(
+                    "frame_extractor: payload_start "
+                    "must contain a real CFO estimate"
+                );
+            }
+
+            d_frame_cfo = static_cast<float>(
+                pmt::to_double(start_tag.value)
+            );
+
+            // Start collecting frame samples.
             d_state = State::COLLECTING;
             d_samples_collected = 0;
 
@@ -181,6 +209,10 @@ int frame_extractor_impl::general_work(
 
             continue;
         }
+
+        // ----------------------------------------------------
+        // 2. COLLECTING
+        // ----------------------------------------------------
 
         if (d_state == State::COLLECTING)
         {
@@ -205,9 +237,12 @@ int frame_extractor_impl::general_work(
             d_samples_collected += samples_to_copy;
             consumed += samples_to_copy;
 
+            // ------------------------------------------------
+            // 3. FRAME COMPLETE
+            // ------------------------------------------------
+
             if (d_samples_collected == d_frame_length)
             {
-
                 gr_complex* frame_output =
                     output + produced * d_frame_length;
 
@@ -217,11 +252,27 @@ int frame_extractor_impl::general_work(
                     frame_output
                 );
 
+                // --------------------------------------------
+                // NEW: Attach CFO tag to output frame item.
+                // --------------------------------------------
+
+                const uint64_t frame_output_offset =
+                    nitems_written(0) +
+                    static_cast<uint64_t>(produced);
+
+                add_item_tag(
+                    0,
+                    frame_output_offset,
+                    pmt::intern("payload_start"),
+                    pmt::from_float(d_frame_cfo)
+                );
+
                 ++produced;
 
-
+                // Reset for next frame.
                 d_state = State::SEARCHING;
                 d_samples_collected = 0;
+                d_frame_cfo = 0.0f;
             }
         }
     }

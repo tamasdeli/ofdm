@@ -26,12 +26,12 @@ inputs:
 - label: in
   domain: stream
   dtype: complex
-  vlen: 200
+  vlen: ${ (fft_size + cp_length) * symbols_per_frame }
 
 outputs:
 - label: out
   domain: stream
   dtype: complex
-  vlen: 20
+  vlen: ${ fft_size + cp_length }
 
 file_format: 1

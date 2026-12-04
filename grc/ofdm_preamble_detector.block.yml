@@ -5,7 +5,7 @@ category: '[OFDM]'
 
 templates:
   imports: from gnuradio import ofdm
-  make: ofdm.preamble_detector(${fft_size}, ${cp_length}, ${threshold})
+  make: ofdm.preamble_detector(${fft_size}, ${cp_length}, ${symbols_per_frame}, ${threshold})
 
 parameters:
 - id: fft_size
@@ -22,6 +22,11 @@ parameters:
   label: Detection Threshold
   dtype: float
   default: 0.8
+
+- id: symbols_per_frame
+  label: Symbols per Frame
+  dtype: int
+  default: 10
 
 inputs:
 - label: in

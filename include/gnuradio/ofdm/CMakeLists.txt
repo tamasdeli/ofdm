@@ -21,4 +21,11 @@ install(FILES api.h
     symbol_splitter.h
     cp_remover.h
     fft.h
-    subcarrier_demapper.h DESTINATION include/gnuradio/ofdm)
+    subcarrier_demapper.h
+    cfo_corrector.h
+    dd_grid_mapper.h
+    isfft.h
+    heisenberg.h
+    wigner.h
+    sfft.h
+    dd_channel_equalizer.h DESTINATION include/gnuradio/ofdm)

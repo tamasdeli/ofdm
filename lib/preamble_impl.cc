@@ -25,11 +25,16 @@ void preamble_impl::generate_preamble()
     std::vector<gr_complex> frequency(d_fft_size,
                                       gr_complex(0.0f, 0.0f));
 
-    for (int k = 0; k < d_fft_size; k += 2) {
-        frequency[k] = ((k / 2) % 2 == 0)
-            ? gr_complex(1.0f, 0.0f)
-            : gr_complex(-1.0f, 0.0f);
-    }
+const int bpsk[8] = {
+    1, 1, 1, -1, 1, -1, -1, 1
+};
+
+for (int k = 0; k < d_fft_size; k += 2) {
+    frequency[k] = gr_complex(
+        static_cast<float>(bpsk[k / 2]),
+        0.0f
+    );
+}
 
     std::vector<gr_complex> time(d_fft_size);
 

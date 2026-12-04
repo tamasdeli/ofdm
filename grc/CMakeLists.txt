@@ -18,4 +18,12 @@ install(FILES
     ofdm_symbol_splitter.block.yml
     ofdm_cp_remover.block.yml
     ofdm_fft.block.yml
-    ofdm_subcarrier_demapper.block.yml DESTINATION share/gnuradio/grc/blocks)
+    ofdm_subcarrier_demapper.block.yml
+    ofdm_cfo_corrector.block.yml
+    ofdm_dd_grid_mapper.block.yml
+    ofdm_dd_grid_sink.block.yml
+    ofdm_isfft.block.yml
+    ofdm_heisenberg.block.yml
+    ofdm_wigner.block.yml
+    ofdm_sfft.block.yml
+    ofdm_dd_channel_equalizer.block.yml DESTINATION share/gnuradio/grc/blocks)
