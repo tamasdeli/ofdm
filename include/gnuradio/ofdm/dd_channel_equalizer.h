@@ -1,3 +1,10 @@
+/* -*- c++ -*- */
+/*
+ * Copyright 2026 Tamas Deli.
+ *
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
 #ifndef INCLUDED_OFDM_DD_CHANNEL_EQUALIZER_H
 #define INCLUDED_OFDM_DD_CHANNEL_EQUALIZER_H
 
@@ -12,9 +19,7 @@ class OFDM_API dd_channel_equalizer
     : virtual public gr::sync_block
 {
 public:
-    typedef std::shared_ptr<
-        dd_channel_equalizer
-    > sptr;
+    typedef std::shared_ptr<dd_channel_equalizer> sptr;
 
     static sptr make(
         int M,

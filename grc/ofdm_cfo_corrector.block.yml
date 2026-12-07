@@ -1,6 +1,6 @@
 
 id: ofdm_cfo_corrector
-label: CFO Corrector
+label: CFO Korrektor
 category: '[ofdm]'
 
 templates:
@@ -26,11 +26,11 @@ parameters:
 inputs:
 - domain: stream
   dtype: complex
-  vlen: ${ (fft_size + cp_length) * symbols_per_frame }
+  vlen: ${ (fft_size + cp_length) * symbols_per_frame } # A komplex számok számossága, amelyek egy frame-ben vannak
 
 outputs:
 - domain: stream
   dtype: complex
-  vlen: ${ (fft_size + cp_length) * symbols_per_frame }
+  vlen: ${ (fft_size + cp_length) * symbols_per_frame } # Ugyanakkora a kimeneti vektor mérete mint a bemeneti vektoré
 
 file_format: 1

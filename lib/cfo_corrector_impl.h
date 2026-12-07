@@ -1,4 +1,3 @@
-
 /* -*- c++ -*- */
 /*
  * Copyright 2026 Tamas Deli.

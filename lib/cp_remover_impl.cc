@@ -1,4 +1,3 @@
-
 /* -*- c++ -*- */
 /*
  * Copyright 2026 Tamas Deli.
@@ -17,17 +16,18 @@
 namespace gr {
 namespace ofdm {
 
-// Factory
+// A make függvényt már a cp_remover osztályban deklaráltuk, hogy létezik. Az implementációs osztályban definiáljuk
 cp_remover::sptr cp_remover::make(
     int fft_size,
     int cp_length)
 {
+    // A make gyakorlatilag csak a konstruktort hívja meg a paraméterekkel és visszaad egy shared pointert
     return gnuradio::make_block_sptr<cp_remover_impl>(
         fft_size,
         cp_length);
 }
 
-// Constructor
+// Ezt a konstruktort hívja a make függvény
 cp_remover_impl::cp_remover_impl(
     int fft_size,
     int cp_length)
@@ -36,12 +36,11 @@ cp_remover_impl::cp_remover_impl(
           gr::io_signature::make(
               1,
               1,
-              sizeof(gr_complex) *
-                  (fft_size + cp_length)),
+              sizeof(gr_complex) * (fft_size + cp_length)), // A bemenet mérete a szimbólum hossz plusz a cp hossz
           gr::io_signature::make(
               1,
               1,
-              sizeof(gr_complex) * fft_size)),
+              sizeof(gr_complex) * fft_size)), // A kimeneten mivel levettük a cp-t ezért cp hosszal rövidebb a szimbólum
       d_fft_size(fft_size),
       d_cp_length(cp_length),
       d_symbol_length(fft_size + cp_length)
@@ -51,18 +50,18 @@ cp_remover_impl::cp_remover_impl(
             "FFT size must be positive");
     }
 
-    if (cp_length < 0 || cp_length > fft_size) {
+    // A korlátot a kísérletezés miatt feloldottam
+    // if (cp_length < 0 || cp_length > fft_size) {
+    if (cp_length < 0) {
         throw std::invalid_argument(
-            "CP length must be between 0 and FFT size");
+            "CP length must be bigger than 0");
     }
 
     set_tag_propagation_policy(TPP_DONT);
 }
 
-// Destructor
 cp_remover_impl::~cp_remover_impl() = default;
 
-// Work
 int cp_remover_impl::work(
     int noutput_items,
     gr_vector_const_void_star& input_items,
@@ -74,25 +73,18 @@ int cp_remover_impl::work(
     gr_complex* output =
         static_cast<gr_complex*>(output_items[0]);
 
+    // Az i az elvárt kiemeneti adatok számáig megy el (zero based)
     for (int i = 0; i < noutput_items; ++i) {
 
-        // Start of the current OFDM symbol.
-        const gr_complex* input_symbol =
-            input + i * d_symbol_length;
+        const gr_complex* input_symbol = input + i * d_symbol_length;
 
-        // Skip the cyclic prefix.
-        const gr_complex* useful_samples =
-            input_symbol + d_cp_length;
+        // Oda mutasson a pointer a szimbólumban ahol már túl vagyunk a CP-n
+        const gr_complex* useful_samples = input_symbol + d_cp_length;
 
-        // Start of the output vector.
-        gr_complex* output_symbol =
-            output + i * d_fft_size;
+        gr_complex* output_symbol = output + i * d_fft_size;
 
-        // Copy only the useful FFT samples.
-        std::memcpy(
-            output_symbol,
-            useful_samples,
-            sizeof(gr_complex) * d_fft_size);
+        // A kimeneti pointer től kezdődő vektorba másoljuk át csak a cp nélküli szimbólum elemeket
+        std::memcpy(output_symbol, useful_samples, sizeof(gr_complex) * d_fft_size);
     }
 
     return noutput_items;

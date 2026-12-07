@@ -14,11 +14,7 @@
 namespace gr {
 namespace ofdm {
 
-/*!
- * \brief <+description of block+>
- * \ingroup ofdm
- *
- */
+// Az általános GNU blokkbóll származzunk le
 class OFDM_API cyclic_prefix : virtual public gr::sync_block
 {
 public:

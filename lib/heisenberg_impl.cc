@@ -16,10 +16,6 @@
 namespace gr {
 namespace ofdm {
 
-/*
- * Factory function
- */
-
 heisenberg::sptr heisenberg::make(int M, int N)
 {
     return gnuradio::make_block_sptr<heisenberg_impl>(
@@ -27,10 +23,6 @@ heisenberg::sptr heisenberg::make(int M, int N)
         N
     );
 }
-
-/*
- * Validate grid dimensions
- */
 
 int heisenberg_impl::calculate_grid_size(int M, int N)
 {
@@ -48,10 +40,6 @@ int heisenberg_impl::calculate_grid_size(int M, int N)
 
     return M * N;
 }
-
-/*
- * Constructor
- */
 
 heisenberg_impl::heisenberg_impl(int M, int N)
     : gr::sync_block(
@@ -84,17 +72,9 @@ heisenberg_impl::heisenberg_impl(int M, int N)
 {
 }
 
-/*
- * Destructor
- */
-
 heisenberg_impl::~heisenberg_impl()
 {
 }
-
-/*
- * Heisenberg transform
- */
 
 int heisenberg_impl::work(
     int noutput_items,
@@ -112,19 +92,11 @@ int heisenberg_impl::work(
             output_items[0]
         );
 
-    /*
-     * Process each incoming OTFS grid
-     */
-
     for (int i = 0; i < noutput_items; i++) {
 
         std::size_t grid_offset =
             static_cast<std::size_t>(i)
             * d_grid_size;
-
-        /*
-         * Process each time slot
-         */
 
         for (int n = 0; n < d_N; n++) {
 
@@ -132,27 +104,13 @@ int heisenberg_impl::work(
                 grid_offset
                 + static_cast<std::size_t>(n) * d_M;
 
-            /*
-             * Copy one TF matrix row
-             * into the IFFT input buffer
-             */
-
             std::copy_n(
                 in + row_offset,
                 d_M,
                 d_ifft.get_inbuf()
             );
 
-            /*
-             * Execute M-point IFFT
-             */
-
             d_ifft.execute();
-
-            /*
-             * Normalize and serialize
-             * the time-domain samples
-             */
 
             for (int q = 0; q < d_M; q++) {
 

@@ -1,10 +1,3 @@
-/* -*- c++ -*- */
-/*
- * Copyright 2026 Tamas Deli.
- *
- * SPDX-License-Identifier: GPL-3.0-or-later
- */
-
 #ifndef INCLUDED_OFDM_SUBCARRIER_MAPPER_IMPL_H
 #define INCLUDED_OFDM_SUBCARRIER_MAPPER_IMPL_H
 

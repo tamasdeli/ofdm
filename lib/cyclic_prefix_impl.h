@@ -13,6 +13,7 @@
 namespace gr {
 namespace ofdm {
 
+// a cyclic_prefix az általános blokkból származik le
 class cyclic_prefix_impl : public cyclic_prefix
 {
 private:

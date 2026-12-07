@@ -14,6 +14,11 @@
 namespace gr {
 namespace ofdm {
 
+/*
+ * A subcarrier mapper egy item-be rendezi a kiszámolt QAM szimbólumokat, mint komplex számokat.
+ * TODO: pilot elhelyezésével lehetne equalization
+ */
+
 class OFDM_API subcarrier_mapper : virtual public gr::block
 {
 public:

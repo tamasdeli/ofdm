@@ -17,9 +17,6 @@
 namespace gr {
 namespace ofdm {
 
-/*
- * Factory function
- */
 wigner::sptr wigner::make(int M, int N)
 {
     return gnuradio::make_block_sptr<wigner_impl>(
@@ -28,9 +25,6 @@ wigner::sptr wigner::make(int M, int N)
     );
 }
 
-/*
- * Validate grid dimensions
- */
 int wigner_impl::calculate_grid_size(int M, int N)
 {
     if (M <= 0 || N <= 0) {
@@ -39,6 +33,7 @@ int wigner_impl::calculate_grid_size(int M, int N)
         );
     }
 
+    // N*M-et el kell tudnunk tárolni egy int-ben
     if (M > std::numeric_limits<int>::max() / N) {
         throw std::invalid_argument(
             "Grid size is too large"
@@ -48,9 +43,6 @@ int wigner_impl::calculate_grid_size(int M, int N)
     return M * N;
 }
 
-/*
- * Constructor
- */
 wigner_impl::wigner_impl(int M, int N)
     : gr::sync_block(
         "wigner",
@@ -77,16 +69,31 @@ wigner_impl::wigner_impl(int M, int N)
 {
 }
 
-/*
- * Destructor
- */
 wigner_impl::~wigner_impl()
 {
 }
 
 /*
- * Wigner transform
+ * Discrete Wigner Transzformáció (Time -> Time-Frequency)
+ *
+ *                        M-1
+ *                 1      ----
+ * Y_TF[n,m] = -------- * \    r[n*M + l] * exp(-j*2*pi*m*l/M)
+ *              sqrt(M)   /___
+ *                        l=0
+ *
+ *   M : Number of subcarriers
+ *   N : Number of time slots
+ *   n : Time slot index   (0 <= n < N)
+ *   m : Subcarrier index  (0 <= m < M)
+ *   l : Time sample index within a time slot
+ *
+ *   r     : Received time-domain samples
+ *   Y_TF  : Time-Frequency grid
+ *
+ *
  */
+
 int wigner_impl::work(
     int noutput_items,
     gr_vector_const_void_star& input_items,
@@ -103,9 +110,6 @@ int wigner_impl::work(
             output_items[0]
         );
 
-    /*
-     * Process each incoming OTFS frame
-     */
     for (int i = 0; i < noutput_items; i++) {
 
         std::size_t grid_offset =

@@ -1,4 +1,3 @@
-
 /* -*- c++ -*- */
 /*
  * Copyright 2026 Tamas Deli.
@@ -14,6 +13,7 @@
 namespace gr {
 namespace ofdm {
 
+// A az általános GNU blokkból leszármazó cp_remover-ből származik le az implementációs osztály
 class cp_remover_impl : public cp_remover
 {
 private:
@@ -23,7 +23,6 @@ private:
 
 public:
     cp_remover_impl(int fft_size, int cp_length);
-
     ~cp_remover_impl() override;
 
     int work(

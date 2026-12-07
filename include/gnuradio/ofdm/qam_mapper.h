@@ -14,6 +14,7 @@
 namespace gr {
 namespace ofdm {
 
+// Általános blokkból származik le a qam_mapper
 class OFDM_API qam_mapper : virtual public gr::block
 {
 public:

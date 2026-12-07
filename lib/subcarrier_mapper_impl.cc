@@ -32,9 +32,6 @@ subcarrier_mapper_impl::subcarrier_mapper_impl(int subcarrier_count)
     d_subcarrier_count = subcarrier_count;
 }
 
-/*
- * Our virtual destructor.
- */
 subcarrier_mapper_impl::~subcarrier_mapper_impl() {}
 
 void subcarrier_mapper_impl::forecast(int noutput_items,

@@ -1,4 +1,3 @@
-
 #pragma once
 
 #include <gnuradio/ofdm/api.h>
@@ -7,6 +6,7 @@
 namespace gr {
 namespace ofdm {
 
+// Sync blokkból származik le, mert egy bementi item-hez egy bementi item-et számol ki
 class OFDM_API cfo_corrector : virtual public gr::sync_block
 {
 public:

@@ -10,11 +10,18 @@
 
 #include <gnuradio/ofdm/qam_mapper.h>
 #include <cmath> // log2 miatt
-#include <stdexcept> // 
+#include <stdexcept>
 #include <complex>
 
 namespace gr {
 namespace ofdm {
+
+/*
+ * A QAM mapper modul a biteket bájtként kapja meg egy vektorban.
+ * A modulációs rend szerint a biteket csoportosítjuk szimbólumokhoz.
+ * A bit csoportokat Gray kódoltnak tekintjük, ezért dekódoljuk, hogy indexet kapjunk belőlük.
+ * Az indexekből az I és Q kiszámítható a d távolság és normalizáció függvényében.
+*/
 
 class qam_mapper_impl : public qam_mapper
 {

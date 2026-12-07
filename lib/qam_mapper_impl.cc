@@ -35,11 +35,7 @@ qam_mapper_impl::qam_mapper_impl(int modulation_order)
     
 }
 
-/*
- * Our virtual destructor.
- */
 qam_mapper_impl::~qam_mapper_impl() {}
-
 
 unsigned int qam_mapper_impl::gray_decode(unsigned int gray_code, int bit_number)
 {
@@ -104,11 +100,10 @@ unsigned int qam_mapper_impl::gray_decode(unsigned int gray_code, int bit_number
 
 void qam_mapper_impl::forecast(int noutput_items, gr_vector_int& ninput_items_required)
 {
-    // ninput_items_required is a std::vector and we will only have one input
     ninput_items_required[0] = noutput_items * d_bits_per_symbol;
 }
 
-int qam_mapper_impl::general_work(int noutput_items, // Ennyi kimeneti kér a sceduler
+int qam_mapper_impl::general_work(int noutput_items, // Ennyi kimeneti kér a scheduler
                                   gr_vector_int& ninput_items, // ninput_items[0] ennyi bemenet áll rendelkezésre
                                   gr_vector_const_void_star& input_items, 
                                   gr_vector_void_star& output_items)
@@ -126,7 +121,8 @@ int qam_mapper_impl::general_work(int noutput_items, // Ennyi kimeneti kér a sc
     const int bits_per_axis = d_bits_per_symbol / 2;
     const int levels = 1 << bits_per_axis;
 
-    const float normalization = std::sqrt(2.0f * (d_modulation_order - 1) / 3.0f); // ?
+    // A szimbólum átlag energiájából kijön egy normalizációs faktor
+    const float normalization = std::sqrt(2.0f * (d_modulation_order - 1) / 3.0f);
 
     for (int i = 0; i < symbols_to_process; ++i) {
         // Minden iterációban egy szimbólumot állítunk elő
@@ -144,7 +140,8 @@ int qam_mapper_impl::general_work(int noutput_items, // Ennyi kimeneti kér a sc
         const unsigned int index_q = gray_decode(gray_q, bits_per_axis);
 
         // Amplitúdószintek meghatározása
-        const float I = 2.0f * index_i - (levels - 1); // ?
+        const float I = 2.0f * index_i - (levels - 1);
+        // A *2 a d távolságot adja meg 2-nek
         const float Q = 2.0f * index_q - (levels - 1);
 
         // Normalizált komplex QAM-szimbólum
