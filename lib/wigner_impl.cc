@@ -74,7 +74,12 @@ wigner_impl::~wigner_impl()
 }
 
 /*
- * Discrete Wigner Transzformáció (Time -> Time-Frequency)
+ * Discrete Wigner Transzformáció, az időtartománybeli vektorokon a mátrixban FFT transzformációt végzünk.
+ * A bemeneti mintasorozatot szeretnénk idő-frekvencia tartományba transzformálni.
+ * A szumma gyakorlatilag egy DFT, mely veszi a bemeneti minták első M hosszú részét és FFT segítségével
+ * frekvenciatartományba transzformálja, majd ezután jön a következő M számú minta, melyet az n*M iterál
+ * a szummában. Gyarkorlatias megfogalmazással egy komplex minta sorozatot alakítunk OFDM időtartománybeli
+ * több szimbólum idejű reprezentációjává (TF). 
  *
  *                        M-1
  *                 1      ----
@@ -82,15 +87,14 @@ wigner_impl::~wigner_impl()
  *              sqrt(M)   /___
  *                        l=0
  *
- *   M : Number of subcarriers
- *   N : Number of time slots
- *   n : Time slot index   (0 <= n < N)
- *   m : Subcarrier index  (0 <= m < M)
- *   l : Time sample index within a time slot
+ *   M : Az alvivők számossága
+ *   N : Ennyi idő bin-ünk van
+ *   n : Idő bin index
+ *   m : Alvivő index
+ *   l : Idő minta index
  *
- *   r     : Received time-domain samples
- *   Y_TF  : Time-Frequency grid
- *
+ *   r     : Vett időtartománybeli jel
+ *   Y_TF  : Time-Frequency mátrix
  *
  */
 
@@ -116,9 +120,6 @@ int wigner_impl::work(
             static_cast<std::size_t>(i)
             * d_grid_size;
 
-        /*
-         * Process each time slot
-         */
         for (int n = 0; n < d_N; n++) {
 
             std::size_t row_offset =
@@ -126,25 +127,15 @@ int wigner_impl::work(
                 + static_cast<std::size_t>(n)
                 * d_M;
 
-            /*
-             * Copy M time-domain samples
-             * into the FFT input buffer
-             */
             std::copy_n(
                 in + row_offset,
                 d_M,
                 d_fft.get_inbuf()
             );
 
-            /*
-             * Execute M-point FFT
-             */
+            // M pontos FFT elvégzése
             d_fft.execute();
 
-            /*
-             * Normalize and reconstruct
-             * the Time-Frequency matrix row
-             */
             for (int m = 0; m < d_M; m++) {
 
                 out[row_offset + m] =

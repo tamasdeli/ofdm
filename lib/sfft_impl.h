@@ -16,6 +16,7 @@
 namespace gr {
 namespace ofdm {
 
+// Simplectic Fourier transzformáció
 class sfft_impl : public sfft
 {
 private:

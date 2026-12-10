@@ -21,10 +21,6 @@ namespace ofdm {
 class preamble_detector_impl : public preamble_detector
 {
 private:
-    // --------------------------------------------------------
-    // OFDM parameters
-    // --------------------------------------------------------
-
     int d_fft_size;
     int d_half_size;
     int d_cp_length;
@@ -36,11 +32,6 @@ private:
 
     int d_symbols_per_frame;
 
-
-    // --------------------------------------------------------
-    // Schmidl-Cox detection state
-    // --------------------------------------------------------
-
     bool d_in_detection;
 
     uint64_t d_plateau_start;
@@ -48,44 +39,15 @@ private:
 
     float d_plateau_cfo;
 
-
-    // --------------------------------------------------------
-    // Frame detection guard
-    // --------------------------------------------------------
-
     bool d_have_last_preamble = false;
 
     uint64_t d_last_preamble_start = 0;
 
-
-    // --------------------------------------------------------
-    // Input samples used for Schmidl-Cox correlation
-    // --------------------------------------------------------
-
     std::deque<gr_complex> d_correlation_buffer;
-
-
-    // --------------------------------------------------------
-    // Metric history for fine timing estimation
-    //
-    // Each entry contains:
-    //   first  = absolute window start position
-    //   second = Schmidl-Cox metric
-    // --------------------------------------------------------
 
     std::deque<std::pair<uint64_t, float>> d_metric_history;
 
-
-    // --------------------------------------------------------
-    // Delayed complex output stream
-    // --------------------------------------------------------
-
     std::deque<gr_complex> d_delay_buffer;
-
-
-    // --------------------------------------------------------
-    // Pending payload_start tags
-    // --------------------------------------------------------
 
     struct pending_tag_t {
         uint64_t offset;
@@ -94,16 +56,7 @@ private:
 
     std::deque<pending_tag_t> d_pending_tags;
 
-
-    // --------------------------------------------------------
-    // Fine timing estimation
-    // --------------------------------------------------------
-
-    uint64_t estimate_plateau_start(
-        uint64_t search_start,
-        uint64_t search_end) const;
-
-
+    uint64_t estimate_plateau_start(uint64_t search_start, uint64_t search_end) const;
 
 public:
     preamble_detector_impl(

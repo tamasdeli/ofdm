@@ -17,18 +17,10 @@
 namespace gr {
 namespace ofdm {
 
-/*
- * Factory function
- */
-
 sfft::sptr sfft::make(int M, int N)
 {
     return gnuradio::make_block_sptr<sfft_impl>(M, N);
 }
-
-/*
- * Validate grid dimensions
- */
 
 int sfft_impl::calculate_grid_size(int M, int N)
 {
@@ -46,10 +38,6 @@ int sfft_impl::calculate_grid_size(int M, int N)
 
     return M * N;
 }
-
-/*
- * Constructor
- */
 
 sfft_impl::sfft_impl(int M, int N)
     : gr::sync_block(
@@ -81,17 +69,7 @@ sfft_impl::sfft_impl(int M, int N)
 {
 }
 
-/*
- * Destructor
- */
-
-sfft_impl::~sfft_impl()
-{
-}
-
-/*
- * Symplectic Finite Fourier Transform
- */
+sfft_impl::~sfft_impl(){}
 
 int sfft_impl::work(
     int noutput_items,
@@ -109,21 +87,13 @@ int sfft_impl::work(
             output_items[0]
         );
 
-    /*
-     * Process each OTFS frame
-     */
-
     for (int i = 0; i < noutput_items; i++) {
 
         std::size_t grid_offset =
             static_cast<std::size_t>(i)
             * d_grid_size;
 
-        /*
-         * Step 1:
-         * M-point IFFT along the frequency axis
-         */
-
+        // IFFT a frekvencia tengely mentén
         for (int n = 0; n < d_N; n++) {
 
             std::size_t row_offset =
@@ -145,35 +115,17 @@ int sfft_impl::work(
             );
         }
 
-        /*
-         * Step 2:
-         * N-point FFT along the time axis
-         */
-
+        // FFT az idő tengely mentén
         for (int l = 0; l < d_M; l++) {
 
-            /*
-             * Collect one column
-             */
-
             for (int n = 0; n < d_N; n++) {
-
-                d_fft.get_inbuf()[n] =
-                    d_intermediate[n * d_M + l];
+                d_fft.get_inbuf()[n] = d_intermediate[n * d_M + l];
             }
 
             d_fft.execute();
 
-            /*
-             * Reconstruct the Delay-Doppler grid
-             * and apply unitary normalization
-             */
-
             for (int k = 0; k < d_N; k++) {
-
-                out[grid_offset + k * d_M + l] =
-                    d_fft.get_outbuf()[k]
-                    * d_normalization;
+                out[grid_offset + k * d_M + l] = d_fft.get_outbuf()[k] * d_normalization;
             }
         }
     }

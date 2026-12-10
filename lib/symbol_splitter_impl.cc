@@ -17,7 +17,6 @@
 namespace gr {
 namespace ofdm {
 
-// Factory
 symbol_splitter::sptr symbol_splitter::make(
     int fft_size,
     int cp_length,
@@ -29,7 +28,6 @@ symbol_splitter::sptr symbol_splitter::make(
         symbols_per_frame);
 }
 
-// Constructor
 symbol_splitter_impl::symbol_splitter_impl(
     int fft_size,
     int cp_length,
@@ -74,10 +72,8 @@ symbol_splitter_impl::symbol_splitter_impl(
     set_tag_propagation_policy(TPP_DONT);
 }
 
-// Destructor
 symbol_splitter_impl::~symbol_splitter_impl() = default;
 
-// Work
 int symbol_splitter_impl::work(
     int noutput_items,
     gr_vector_const_void_star& input_items,
@@ -89,8 +85,6 @@ int symbol_splitter_impl::work(
     gr_complex* output =
         static_cast<gr_complex*>(output_items[0]);
 
-    // GNU Radio's sync_interpolator scheduler requests
-    // a multiple of the interpolation factor.
     const int input_frames =
         noutput_items / d_symbols_per_frame;
 

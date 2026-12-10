@@ -14,6 +14,7 @@
 namespace gr {
 namespace ofdm {
 
+// A preamble az általános blokkból származik le
 class OFDM_API preamble : virtual public gr::sync_block
 {
 public:

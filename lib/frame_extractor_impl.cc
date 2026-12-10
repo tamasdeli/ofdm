@@ -18,11 +18,6 @@
 
 namespace gr {
 namespace ofdm {
-
-// ------------------------------------------------------------
-// Factory
-// ------------------------------------------------------------
-
 frame_extractor::sptr frame_extractor::make(
     int fft_size,
     int cp_length,
@@ -34,10 +29,6 @@ frame_extractor::sptr frame_extractor::make(
         symbols_per_frame
     );
 }
-
-// ------------------------------------------------------------
-// Constructor
-// ------------------------------------------------------------
 
 frame_extractor_impl::frame_extractor_impl(
     int fft_size,
@@ -90,17 +81,9 @@ frame_extractor_impl::frame_extractor_impl(
     set_tag_propagation_policy(TPP_DONT);
 }
 
-// ------------------------------------------------------------
-// Destructor
-// ------------------------------------------------------------
-
 frame_extractor_impl::~frame_extractor_impl()
 {
 }
-
-// ------------------------------------------------------------
-// Forecast
-// ------------------------------------------------------------
 
 void frame_extractor_impl::forecast(
     int noutput_items,
@@ -109,10 +92,6 @@ void frame_extractor_impl::forecast(
     // Samples are buffered internally.
     ninput_items_required[0] = 1;
 }
-
-// ------------------------------------------------------------
-// General Work
-// ------------------------------------------------------------
 
 int frame_extractor_impl::general_work(
     int noutput_items,
@@ -154,10 +133,6 @@ int frame_extractor_impl::general_work(
             absolute_start +
             static_cast<uint64_t>(consumed);
 
-        // ----------------------------------------------------
-        // 1. SEARCHING
-        // ----------------------------------------------------
-
         if (d_state == State::SEARCHING)
         {
             // Skip tags behind current position.
@@ -185,10 +160,6 @@ int frame_extractor_impl::general_work(
 
             consumed += samples_to_skip;
 
-            // -----------------------------------------------
-            // NEW: Read CFO from payload_start tag.
-            // -----------------------------------------------
-
             if (!pmt::is_real(start_tag.value))
             {
                 throw std::runtime_error(
@@ -201,7 +172,6 @@ int frame_extractor_impl::general_work(
                 pmt::to_double(start_tag.value)
             );
 
-            // Start collecting frame samples.
             d_state = State::COLLECTING;
             d_samples_collected = 0;
 
@@ -209,10 +179,6 @@ int frame_extractor_impl::general_work(
 
             continue;
         }
-
-        // ----------------------------------------------------
-        // 2. COLLECTING
-        // ----------------------------------------------------
 
         if (d_state == State::COLLECTING)
         {
@@ -237,10 +203,6 @@ int frame_extractor_impl::general_work(
             d_samples_collected += samples_to_copy;
             consumed += samples_to_copy;
 
-            // ------------------------------------------------
-            // 3. FRAME COMPLETE
-            // ------------------------------------------------
-
             if (d_samples_collected == d_frame_length)
             {
                 gr_complex* frame_output =
@@ -251,10 +213,6 @@ int frame_extractor_impl::general_work(
                     d_frame_buffer.end(),
                     frame_output
                 );
-
-                // --------------------------------------------
-                // NEW: Attach CFO tag to output frame item.
-                // --------------------------------------------
 
                 const uint64_t frame_output_offset =
                     nitems_written(0) +
@@ -269,7 +227,6 @@ int frame_extractor_impl::general_work(
 
                 ++produced;
 
-                // Reset for next frame.
                 d_state = State::SEARCHING;
                 d_samples_collected = 0;
                 d_frame_cfo = 0.0f;

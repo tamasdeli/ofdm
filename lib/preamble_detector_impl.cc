@@ -31,11 +31,6 @@ preamble_detector::sptr preamble_detector::make(
         fft_size, cp_length, symbols_per_frame, threshold);
 }
 
-
-// ------------------------------------------------------------
-// Plateau estimation
-// ------------------------------------------------------------
-
 uint64_t preamble_detector_impl::estimate_plateau_start(
     uint64_t search_start,
     uint64_t search_end) const
@@ -106,11 +101,6 @@ uint64_t preamble_detector_impl::estimate_plateau_start(
     return best_start;
 }
 
-
-// ------------------------------------------------------------
-// Constructor
-// ------------------------------------------------------------
-
 preamble_detector_impl::preamble_detector_impl(
     int fft_size,
     int cp_length,
@@ -154,17 +144,7 @@ preamble_detector_impl::preamble_detector_impl(
     set_tag_propagation_policy(TPP_DONT);
 }
 
-
-// ------------------------------------------------------------
-// Destructor
-// ------------------------------------------------------------
-
 preamble_detector_impl::~preamble_detector_impl() = default;
-
-
-// ------------------------------------------------------------
-// Work
-// ------------------------------------------------------------
 
 int preamble_detector_impl::work(
     int noutput_items,
@@ -216,11 +196,6 @@ const uint64_t frame_length =
         const uint64_t output_offset =
             output_start + static_cast<uint64_t>(i);
 
-
-        // ----------------------------------------------------
-        // Correlation input buffer
-        // ----------------------------------------------------
-
         d_correlation_buffer.push_back(input[i]);
 
         if (d_correlation_buffer.size() >
@@ -228,11 +203,6 @@ const uint64_t frame_length =
 
             d_correlation_buffer.pop_front();
         }
-
-
-        // ----------------------------------------------------
-        // Delayed complex output
-        // ----------------------------------------------------
 
         d_delay_buffer.push_back(input[i]);
 
@@ -250,19 +220,9 @@ const uint64_t frame_length =
                 gr_complex(0.0f, 0.0f);
         }
 
-
-        // ----------------------------------------------------
-        // Default outputs
-        // ----------------------------------------------------
-
         metric_output[i] = 0.0f;
         cfo_output[i] = 0.0f;
         sync_output[i] = 0;
-
-
-        // ----------------------------------------------------
-        // Schmidl-Cox correlation
-        // ----------------------------------------------------
 
         if (d_correlation_buffer.size() ==
             static_cast<std::size_t>(d_fft_size)) {
@@ -300,22 +260,12 @@ const uint64_t frame_length =
                 input_offset -
                 static_cast<uint64_t>(d_fft_size) + 1;
 
-
-            // ------------------------------------------------
-            // Store metric history
-            // ------------------------------------------------
-
             d_metric_history.emplace_back(
                 window_start, metric);
 
             while (d_metric_history.size() > history_size) {
                 d_metric_history.pop_front();
             }
-
-
-            // ------------------------------------------------
-            // Coarse preamble detection
-            // ------------------------------------------------
 
             const bool above_threshold =
                 (R > epsilon) &&
@@ -348,11 +298,6 @@ const uint64_t frame_length =
                     static_cast<uint64_t>(
                         d_min_plateau_width)) {
 
-
-                    // ----------------------------------------
-                    // Fine plateau estimation
-                    // ----------------------------------------
-
                     const uint64_t search_start =
                         d_plateau_start >=
                         static_cast<uint64_t>(d_cp_length)
@@ -365,28 +310,15 @@ const uint64_t frame_length =
                             search_start,
                             d_plateau_end);
 
-
-                    // Plateau center.
-                    // For CP = 4, width = 5.
-
                     const uint64_t estimated_plateau_center =
                         estimated_plateau_start +
                         static_cast<uint64_t>(
                             d_cp_length / 2);
 
 
-                    // ----------------------------------------
-                    // Payload start
-                    // ----------------------------------------
-
                     const uint64_t payload_start =
                         estimated_plateau_start +
                         symbol_length;
-
-
-                    // ----------------------------------------
-                    // Guard interval
-                    // ----------------------------------------
 
                     const uint64_t candidate_preamble_start =
                         estimated_plateau_start;
@@ -408,12 +340,6 @@ const uint64_t frame_length =
                                 d_delay_samples);
 
 
-
-
-                        // ------------------------------------
-                        // Schedule payload tag
-                        // ------------------------------------
-
                         d_pending_tags.push_back(
                             {tag_offset, d_plateau_cfo});
 
@@ -425,11 +351,6 @@ const uint64_t frame_length =
                 }
             }
         }
-
-
-        // ----------------------------------------------------
-        // Emit pending tags
-        // ----------------------------------------------------
 
         while (!d_pending_tags.empty() &&
                d_pending_tags.front().offset <=

@@ -17,34 +17,17 @@
 namespace gr {
 namespace ofdm {
 
+// Inverz Simplectic Transzformáció
 class isfft_impl : public isfft
 {
 private:
-
     int d_M;
     int d_N;
-
     int d_grid_size;
-
     float d_normalization;
-
-    /*
-     * FFT objects
-     */
-
     gr::fft::fft_complex_rev d_doppler_ifft;
-
     gr::fft::fft_complex_fwd d_delay_fft;
-
-    /*
-     * Intermediate matrix
-     */
-
     std::vector<gr_complex> d_intermediate;
-
-    /*
-     * Parameter validation
-     */
 
     static int calculate_grid_size(int M, int N);
 

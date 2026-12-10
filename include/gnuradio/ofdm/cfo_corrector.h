@@ -1,3 +1,10 @@
+/* -*- c++ -*- */
+/*
+ * Copyright 2026 Tamas Deli.
+ *
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
 #pragma once
 
 #include <gnuradio/ofdm/api.h>
