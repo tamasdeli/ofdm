@@ -108,97 +108,59 @@ int dd_channel_equalizer_impl::wrap(
     return ((index % size) + size) % size;
 }
 
-/*
- * Position-dependent phase correction.
- *
- * Model:
- * Frame-level cyclic prefix,
- * rectangular OFDM pulses,
- * integer delay and Doppler.
- */
-gr_complex
-dd_channel_equalizer_impl::phase_factor(
-    int k,
-    int l
-) const
+gr_complex dd_channel_equalizer_impl::phase_factor(int k, int l) const
 {
-    constexpr float two_pi =
-        6.28318530717958647692f;
+    constexpr float two_pi = 6.28318530717958647692f;
 
-    float phase =
-        two_pi *
-        static_cast<float>(
-            d_estimated_doppler
-        ) *
-        static_cast<float>(
-            l - d_estimated_delay
-        ) /
-        static_cast<float>(
-            d_grid_size
-        );
+    float phase = two_pi * static_cast<float>(d_estimated_doppler) * static_cast<float>(l - d_estimated_delay) / static_cast<float>(d_grid_size);
 
-    /*
-     * Additional phase when the delay
-     * crosses an OFDM symbol boundary.
-     */
     if (l < d_estimated_delay)
     {
-        phase -=
-            two_pi *
-            static_cast<float>(
-                k - d_estimated_doppler
-            ) /
-            static_cast<float>(d_N);
+        phase -= two_pi * static_cast<float>(k - d_estimated_doppler) / static_cast<float>(d_N);
     }
 
     return std::polar(1.0f, phase);
 }
 
-/*
- * Automatic channel estimation
- */
-bool
-dd_channel_equalizer_impl::estimate_channel(
-    const gr_complex* in
-)
+//                      DELAY (l)
+//                 <------ M = 6 ------>
+//
+//            l=0   l=1   l=2   l=3   l=4   l=5
+//          +-----+-----+-----+-----+-----+-----+
+//      k=0 |  0  |  1  |  2  |  3  |  4  |  5  |  ^
+//          +-----+-----+-----+-----+-----+-----+  |
+//      k=1 |  6  |  7  |  8  |  9  | 10  | 11  |  |
+//          +-----+-----+-----+-----+-----+-----+  |
+//      k=2 | 12  | 13  | 14  | 15  | 16  | 17  | N = 5
+//          +-----+-----+-----+-----+-----+-----+  |
+//      k=3 | 18  | 19  | 20  | 21  | 22  | 23  |  |
+//          +-----+-----+-----+-----+-----+-----+  |
+//      k=4 | 24  | 25  | 26  | 27  | 28  | 29  |  v
+//          +-----+-----+-----+-----+-----+-----+
+//
+//          DOPPLER (k)
+bool dd_channel_equalizer_impl::estimate_channel(const gr_complex* in)
 {
-    float max_power = 0.0f;
+    float max_power = 0.0f; // Az eddig talált legnagyobb teljesítmény változója
 
-    int best_delay = 0;
+    int best_delay = 0; // A pilothoz képesti relatív koordináták
     int best_doppler = 0;
 
-    gr_complex received_pilot(0.0f, 0.0f);
+    gr_complex received_pilot(0.0f, 0.0f); // A talált pilot értéke lesz
 
-    for (
-        int dk = -d_guard_doppler;
-        dk <= d_guard_doppler;
-        dk++
-    )
+    // Ha a doppler guard 2 akkor -2-től 2-ig megyünk
+    for (int dk = -d_guard_doppler; dk <= d_guard_doppler; dk++)
     {
-        /*
-         * Physical propagation delays
-         * are nonnegative in this model.
-         */
-        for (
-            int dl = 0;
-            dl <= d_guard_delay;
-            dl++
-        )
+        for (int dl = 0; dl <= d_guard_delay; dl++)
         {
-            int k = wrap(
-                d_pilot_doppler + dk,
-                d_N
-            );
+            // Ha kicsúsznánk a mátrix szélére akkor visszatérünk, ez gyakorlatilag a jelenlegi
+            // esetben, mivel csak a guard részt nézzük nem történhet meg.
+            int k = wrap(d_pilot_doppler + dk, d_N);
+            int l = wrap(d_pilot_delay + dl, d_M);
 
-            int l = wrap(
-                d_pilot_delay + dl,
-                d_M
-            );
+            gr_complex value = in[k * d_M + l];
 
-            gr_complex value =
-                in[k * d_M + l];
-
-            float power = std::norm(value);
+            float power = std::norm(value); // abszolút érték négyzet
 
             if (power > max_power)
             {
@@ -212,6 +174,7 @@ dd_channel_equalizer_impl::estimate_channel(
         }
     }
 
+    // Nem találtunk pilot-ot
     if (max_power < 1e-12f)
     {
         return false;
@@ -220,24 +183,14 @@ dd_channel_equalizer_impl::estimate_channel(
     d_estimated_doppler = best_doppler;
     d_estimated_delay = best_delay;
 
-    int received_k = wrap(
-        d_pilot_doppler + best_doppler,
-        d_N
-    );
+    int received_k = wrap(d_pilot_doppler + best_doppler, d_N); // Abszolút hely a mátrixban a pilotra
+    int received_l = wrap(d_pilot_delay + best_delay, d_M);
 
-    int received_l = wrap(
-        d_pilot_delay + best_delay,
-        d_M
-    );
+    gr_complex pilot_phase = phase_factor(received_k, received_l); // Korrekció koordináta függő fázissal
 
-    gr_complex pilot_phase =
-        phase_factor(received_k, received_l);
+    d_channel_gain = received_pilot / (d_pilot_amplitude * pilot_phase);
 
-    d_channel_gain =
-        received_pilot /
-        (d_pilot_amplitude * pilot_phase);
-
-    return std::norm(d_channel_gain) > 1e-12f;
+    return std::norm(d_channel_gain) > 1e-12f; // Csak akkor sikeres a pilot keresés, ha kiszámolt channel gain nem nagyon kicsi
 }
 
 /*
@@ -278,9 +231,6 @@ void dd_channel_equalizer_impl::equalize(
     }
 }
 
-/*
- * GNU Radio work function
- */
 int dd_channel_equalizer_impl::work(
     int noutput_items,
     gr_vector_const_void_star& input_items,
